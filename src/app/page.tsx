@@ -1,69 +1,169 @@
-import Image from "next/image";
+import {
+  BriefcaseBusiness,
+  CalendarCheck,
+  Clock3,
+  TrendingUp,
+  Plus,
+  AlertCircle,
+} from "lucide-react";
+
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { RecentApplications } from "@/components/dashboard/recent-applications";
+import { ApplicationOverview } from "@/components/dashboard/application-overview";
+import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
+
+import { requireAuth } from "@/lib/auth";
+import { getDashboardData } from "@/lib/dashboard/queries";
+
+import type { DashboardData } from "@/lib/types/dashboard";
+
+function getFirstName(fullName: unknown): string {
+  if (typeof fullName !== "string") {
+    return "";
+  }
+
+  return fullName.trim().split(/\s+/)[0] ?? "";
+}
+
+function getCurrentDate(): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  }).format(new Date());
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <Suspense fallback={<DashboardSkeleton />}>
+      <AuthenticatedDashboard />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedDashboard() {
+  await connection();
+
+  const { claims } = await requireAuth();
+
+  const firstName = getFirstName(claims.user_metadata?.full_name);
+
+  const currentDate = getCurrentDate();
+
+  let dashboardData: DashboardData;
+
+  try {
+    dashboardData = await getDashboardData();
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      error.message !== "Unable to load dashboard data. Please try again."
+    ) {
+      throw error;
+    }
+
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-7xl">
+          <div
+            role="alert"
+            className="flex flex-col items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400 sm:flex-row"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <AlertCircle size={22} className="shrink-0" />
+
+            <div>
+              <h2 className="font-semibold">Unable to load dashboard</h2>
+
+              <p className="mt-1 text-sm">
+                We couldn&apos;t retrieve your application statistics. Please refresh
+                the page and try again.
+              </p>
+
+              <Link
+                href="/applications"
+                className="mt-4 inline-flex text-sm font-semibold underline underline-offset-4"
+              >
+                Go to applications
+              </Link>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </DashboardLayout>
+    );
+  }
+
+  const { statistics, statusCounts, recentApplications } = dashboardData;
+
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-7xl space-y-8">
+        {/* Personalised dashboard heading */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-primary">{currentDate}</p>
+
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {firstName ? `Welcome back, ${firstName}!` : "Welcome back!"}
+            </h1>
+
+            <p className="mt-2 text-sm text-muted">
+              Here&apos;s an overview of your job search progress.
+            </p>
+          </div>
+
+          <Link
+            href="/applications/new"
+            className="flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            <Plus size={18} />
+            Add application
+          </Link>
+        </div>
+
+        {/* Dynamic statistics */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="Total applications"
+            value={String(statistics.totalApplications)}
+            description="Applications recorded"
+            icon={BriefcaseBusiness}
+          />
+
+          <StatCard
+            title="Interviews"
+            value={String(statistics.interviews)}
+            description="Applications at interview stage"
+            icon={CalendarCheck}
+          />
+
+          <StatCard
+            title="Awaiting response"
+            value={String(statistics.awaitingResponse)}
+            description="Applied or under review"
+            icon={Clock3}
+          />
+
+          <StatCard
+            title="Response rate"
+            value={`${statistics.responseRate}%`}
+            description="Estimated from current statuses"
+            icon={TrendingUp}
+          />
+        </div>
+
+        {/* Dynamic application overview */}
+        <ApplicationOverview statusCounts={statusCounts} />
+
+        {/* Dynamic recent applications */}
+        <RecentApplications applications={recentApplications} />
+      </div>
+    </DashboardLayout>
   );
 }

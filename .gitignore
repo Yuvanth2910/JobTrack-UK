@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Test coverage reports
+/coverage/
+
+# Playwright generated files
+/playwright-report/
+/test-results/
+/playwright/.cache/
+/playwright/.auth/
+/blob-report/
+
+# E2E test credentials
+/.env.e2e.local
+
+# Allow the public environment configuration template
+!.env.example
