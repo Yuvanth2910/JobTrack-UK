@@ -78,16 +78,16 @@ export function DashboardLayout({
   loading = false,
 }: DashboardLayoutProps) {
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="fixed inset-0 flex overflow-hidden bg-background">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <div className="hidden lg:block">
+      <div className="hidden h-full shrink-0 overflow-hidden lg:block">
         <Sidebar />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {loading ? (
           <TopbarSkeleton />
         ) : (
@@ -99,7 +99,7 @@ export function DashboardLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-5 py-8 sm:px-8"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-8 sm:px-8"
         >
           {children}
         </main>

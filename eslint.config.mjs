@@ -7,6 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
 
   globalIgnores([
+    "public/workers/pdf.worker.min.mjs",
     // Next.js generated files
     ".next/**",
     "out/**",

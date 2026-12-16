@@ -1,6 +1,6 @@
 # JobTrack UK
 
-A secure, responsive, full-stack job application tracking
+A secure, responsive, full-stack AI-powered job application tracking
 platform designed to help students, graduates and
 professionals manage their job search in the United Kingdom.
 
@@ -9,7 +9,7 @@ professionals manage their job search in the United Kingdom.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4)
 ![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E)
-![Tests](https://img.shields.io/badge/Tests-628_passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-1883_passed-brightgreen)
 
 ## Overview
 
@@ -93,6 +93,21 @@ Deployment link will be added after the initial release.
 - Loading states and empty states
 - Custom error recovery and not-found pages
 
+## AI Career Platform
+
+| Feature | Description |
+| --- | --- |
+| Career Assistant | Streaming guidance and saved conversations |
+| Job Description Analyser | Skills and requirements analysis |
+| CV Analyser | CV analysis, PDF extraction and job matching |
+| Interview Coach | Practice questions and answer evaluation |
+| Writing Assistant | Editable professional career documents |
+| Learning Roadmap | Personalised 4, 8 or 12-week learning plans |
+| Career Insights | Application-based career recommendations |
+
+AI generation requires explicit consent and is controlled
+by server-side availability checks and daily usage limits.
+
 ## Technology Stack
 
 | Layer | Technology |
@@ -109,6 +124,10 @@ Deployment link will be added after the initial release.
 | Unit Testing | Vitest |
 | End-to-End Testing | Playwright |
 | Code Quality | ESLint and TypeScript |
+| AI Provider | Google Gemini |
+| AI Integration | Vercel AI SDK |
+| PDF Processing | PDF.js |
+| Markdown | React Markdown |
 | Deployment | Vercel (planned) |
 
 ## Application Architecture
@@ -146,6 +165,8 @@ JobTrack-UK/
 ├── public/
 ├── src/
 │   ├── app/
+│   │   ├── ai/
+│   │   ├── api/ai/
 │   │   ├── analytics/
 │   │   ├── applications/
 │   │   ├── auth/
@@ -153,6 +174,7 @@ JobTrack-UK/
 │   │   ├── register/
 │   │   └── settings/
 │   ├── components/
+│   │   ├── ai/
 │   │   ├── analytics/
 │   │   ├── applications/
 │   │   ├── dashboard/
@@ -161,6 +183,7 @@ JobTrack-UK/
 │   │   ├── providers/
 │   │   └── settings/
 │   ├── lib/
+│   │   ├── ai/
 │   │   ├── analytics/
 │   │   ├── applications/
 │   │   ├── dashboard/
@@ -171,7 +194,8 @@ JobTrack-UK/
 │   │   └── validations/
 │   └── proxy.ts
 ├── supabase/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── migrations/
 ├── tests/
 │   ├── unit/
 │   └── e2e/
@@ -249,8 +273,8 @@ Open http://localhost:3000 in your browser.
 ### 5. Run the Production Build
 
 ```bash
-npm run build
-npm run start
+AI_ENABLED=false npm run build
+AI_ENABLED=false npm run start
 ```
 
 ## Database Design
@@ -314,17 +338,23 @@ security checks.
 
 | Category | Passed |
 | --- | ---: |
-| Unit tests | 341/341 |
-| End-to-end tests | 244/244 |
-| Standalone API security checks | 43/43 |
-| Total distinct automated checks | 628/628 |
+| Unit tests | 1600/1600 |
+| Core browser tests | 244/244 |
+| AI browser tests | 39/39 |
+| Total automated tests | 1883/1883 |
 
-The final local production regression completed on
-14 December 2026 with all 585 unit and E2E tests passing.
-The 43 standalone API checks passed in earlier security
-verification runs.
+Latest regression: 16 December 2026.
 
-### Unit Test Coverage
+Results combine the passing unit suite, core browser
+suite and corrected AI browser regression.
+
+An additional 43 standalone database checks passed
+during earlier development.
+
+Production build: 29/29 page generation.
+npm audit: zero reported vulnerabilities.
+
+### Historical Version 1 Unit Test Coverage
 
 | Metric | Coverage |
 | --- | ---: |
@@ -371,8 +401,8 @@ For the complete E2E suite, start the production server
 in one terminal:
 
 ```bash
-npm run build
-npm run start
+AI_ENABLED=false npm run build
+AI_ENABLED=false npm run start
 ```
 
 In another terminal, with CI mode unset:
@@ -432,6 +462,61 @@ ESLint errors or known npm dependency vulnerabilities.
 - CSV import and export
 - Interview scheduling
 - Password recovery workflow
+
+## AI Configuration
+
+Additional environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| AI_ENABLED | AI generation availability |
+| GOOGLE_GENERATIVE_AI_API_KEY | Server-only Gemini credential |
+| AI_MODEL | Configured Gemini model |
+| SUPABASE_SECRET_KEY | Server-only privileged database credential |
+
+Keep AI_ENABLED=false for the initial public deployment.
+
+Never expose server credentials through NEXT_PUBLIC variables.
+
+### Database Migrations
+
+Apply these files in numerical order after the base schema:
+
+1. supabase/migrations/001_ai_infrastructure.sql
+2. supabase/migrations/002_ai_conversation_security.sql
+3. supabase/migrations/003_ai_conversation_storage.sql
+
+Do not reapply previously installed migrations blindly.
+
+### AI Security and Privacy
+
+- Explicit processing consent
+- Authenticated API routes
+- Server-only provider credentials
+- Structured output validation
+- Ownership-based conversation access
+- Atomic usage reservation
+- 20 daily requests per user
+- 50 daily requests globally
+- UTC midnight quota reset
+- Browser-side PDF text extraction
+- Optional conversation persistence
+
+Submitted content may be processed by Google Gemini.
+Avoid submitting confidential or unnecessary personal data.
+
+Cancelled or failed requests may consume reserved quota.
+Request limits do not guarantee a monetary spending limit.
+
+### AI Limitations
+
+- AI outputs require independent verification.
+- Scanned PDF documents are not supported through OCR.
+- Real PDF extraction and live AI accuracy retesting remain pending.
+- Live cancellation behaviour requires further verification.
+- Learning progress and most generated reports are temporary.
+- Public AI generation remains disabled initially.
+- Provider billing and applicable usage requirements require review.
 
 ## Author
 

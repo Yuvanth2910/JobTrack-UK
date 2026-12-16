@@ -7,6 +7,13 @@ import {
   LayoutDashboard,
   BriefcaseBusiness,
   ChartNoAxesCombined,
+  Sparkles,
+  FileSearch,
+  FileCheck,
+  MessagesSquare,
+  PenLine,
+  GraduationCap,
+  Lightbulb,
   Settings,
   Plus,
   Briefcase,
@@ -30,6 +37,41 @@ const navigation = [
     icon: ChartNoAxesCombined,
   },
   {
+    title: "JobTrack AI",
+    href: "/ai",
+    icon: Sparkles,
+  },
+  {
+    title: "Job Description Analyser",
+    href: "/ai/job-description",
+    icon: FileSearch,
+  },
+  {
+    title: "CV Analyser",
+    href: "/ai/cv-analysis",
+    icon: FileCheck,
+  },
+  {
+    title: "Interview Coach",
+    href: "/ai/interview-coach",
+    icon: MessagesSquare,
+  },
+  {
+    title: "Writing Assistant",
+    href: "/ai/writing-assistant",
+    icon: PenLine,
+  },
+  {
+    title: "Learning Roadmap",
+    href: "/ai/learning-roadmap",
+    icon: GraduationCap,
+  },
+  {
+    title: "Career Insights",
+    href: "/ai/career-insights",
+    icon: Lightbulb,
+  },
+  {
     title: "Settings",
     href: "/settings",
     icon: Settings,
@@ -46,8 +88,8 @@ export function Sidebar({ mobile = false, onNavigate, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   function isActive(href: string) {
-    if (href === "/") {
-      return pathname === "/";
+    if (href === "/" || href === "/ai") {
+      return pathname === href;
     }
 
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -56,7 +98,7 @@ export function Sidebar({ mobile = false, onNavigate, onClose }: SidebarProps) {
   return (
     <aside
       className={`flex w-64 shrink-0 flex-col border-r border-border bg-surface px-5 py-6 ${
-        mobile ? "h-dvh overflow-y-auto" : "h-screen"
+        mobile ? "h-dvh overflow-y-auto" : "h-full overflow-y-auto"
       }`}
     >
       <div className="mb-10 flex items-center justify-between gap-2">
